@@ -105,7 +105,7 @@ flowchart TD
 ## Trạng thái và phần chưa xác minh
 
 - V4 sửa hiển thị ×10, lọc giá trị ngoài dải, tách watchdog ES35/VFD, phục hồi state khi tắt mô phỏng và chặn action thật trong chế độ demo.
-- Trong các phiên trước đã tạo HR0..17 đọc và HR18..26 ghi trên thiết bị Modbus mới. Việc map đầy đủ 24 realtime/17 actions vào iframe phải được xác nhận lại trên widget đang lưu; không coi mô phỏng là bằng chứng map thật.
-- Thiết bị, khu vực và iframe cũ phải được giữ nguyên. Chỉ URL của iframe V2/PLC INT mới được cập nhật sang bản phát hành V4.
+- Đã kiểm tra widget `Dashboard V2 - PLC INT` trong khu vực `Giao dien V2 - PLC INT`: 24 realtime (PZEM `[0..5]`, PLC HR0..17 tại `[6..23]`) và 17 actions đã gắn. URL đã lưu là `https://tailieucuay.github.io/HTML/dashboard_era_V4.html?v=4`; iframe tải V4 thành công.
+- Thiết bị, khu vực và iframe cũ vẫn được giữ nguyên; chỉ iframe V2/PLC INT mới trỏ sang V4.
 - Chưa xác nhận dữ liệu PLC thật hoặc chương trình INT đã nạp. Ảnh nhiệt độ `16880` phù hợp với việc đọc word cao `0x41F0` của REAL 30.0 như INT16; đây là suy luận từ giá trị ảnh và cách biểu diễn IEEE‑754, chưa phải phép đo trên PLC.
 - Trước khi chạy motor: xuất HR0..26 từ PLC, giữ Scale Datastream E‑Ra=`1.0`, kiểm tra mapping/feedback từng biến và xác nhận interlock PLC trong điều kiện an toàn.
