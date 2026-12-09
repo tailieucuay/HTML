@@ -795,17 +795,17 @@
         <li><strong>[3] V3</strong>: Điện năng PZEM (kWh) — <strong>[4] V4</strong>: Tần số lưới PZEM (Hz) — <strong>[5] V5</strong>: Cosφ PZEM</li>
         <li><strong>[6]</strong>: Nhiệt độ ES35-SW (°C) — <strong>[7]</strong>: Độ ẩm ES35-SW (%)</li>
         <li><strong>[8]</strong>: Tần số biến tần (Hz) — <strong>[9]</strong>: Tốc độ động cơ (RPM) — <strong>[10]</strong>: Dòng biến tần (A) — <strong>[11]</strong>: Điện áp biến tần (V)</li>
-        <li><strong>[12]</strong>: Trạng thái Động cơ / Switch 1 (0/1) — <strong>[13]</strong>: Trạng thái Động cơ / Switch 2 (0/1) — <strong>[14]</strong>: Trạng thái Cân bằng / Switch 0 (0/1) — <strong>[15]</strong>: Trạng thái Cảnh báo/Còi (0/1) — <strong>[16]</strong>: Chế độ chạy (0: Theo tần số, 1: Theo tốc độ)</li>
-        <li><strong>[17]</strong>: Bit kết nối Modbus ES35-SW từ PLC (<code>1</code> = Có tín hiệu, <code>0</code> = Mất tín hiệu) — <strong>[18]</strong>: Bit kết nối Modbus VFC3610 từ PLC (<code>1</code> = Có tín hiệu, <code>0</code> = Mất tín hiệu) — <strong>[19]</strong>: Nhiệt độ biến tần VFC3610 (°C, tự cảnh báo Quá nhiệt khi ≥ 45°C).</li>
-        <li><strong>[20]..[22]</strong>: Trạng thái Động cơ (Switch 3 – Switch 5) (0/1) — <strong>[23]</strong>: Bit mất tín hiệu xung tốc độ (<code>1</code> = Mất tín hiệu xung tốc độ, <code>0</code> = Bình thường).</li>
+        <li><strong>[12]..[16]</strong>: Trạng thái Động cơ Switch 1, Switch 2, Switch 3, Switch 4, Switch 5 (0/1), theo đúng thứ tự số Switch.</li>
+        <li><strong>[17]</strong>: Trạng thái Cân bằng tốc độ (0/1) — <strong>[18]</strong>: Trạng thái Cảnh báo/Còi (0/1) — <strong>[19]</strong>: Chế độ chạy (0: Theo tần số, 1: Theo tốc độ).</li>
+        <li><strong>[20]</strong>: Bit kết nối Modbus ES35-SW (<code>1</code> = Có tín hiệu, <code>0</code> = Mất tín hiệu) — <strong>[21]</strong>: Bit kết nối Modbus VFC3610 (<code>1</code> = Có tín hiệu, <code>0</code> = Mất tín hiệu) — <strong>[22]</strong>: Nhiệt độ biến tần VFC3610 (°C, cảnh báo khi ≥ 45°C) — <strong>[23]</strong>: Bit mất tín hiệu xung tốc độ (<code>1</code> = Mất, <code>0</code> = Bình thường).</li>
       </ol>
-      <p style="margin:4px 0;">Thứ tự <code>actions</code> (17 hành động, đã tận dụng ô [3], [4] và gộp Run/Stop về [1], [2]):</p>
+      <p style="margin:4px 0;">Thứ tự <code>actions</code> (17 hành động; nhóm Switch 1–5 liên tục, sau đó cân bằng, còi và setpoint):</p>
       <ul style="margin:0 0 0 18px; line-height:1.6;">
         <li><strong>[0]</strong>: Reset kWh PZEM (gắn chân <code>V6</code> = 1)</li>
-        <li><strong>[1], [2]</strong>: Chạy / Dừng Động cơ (Switch 1 &amp; nút Run/Stop tần số, tốc độ) — <strong>[3], [4]</strong>: Chạy / Dừng Động cơ (Switch 2)</li>
-        <li><strong>[5], [6]</strong>: Bật / Tắt Cân bằng tốc độ — <strong>[7], [8]</strong>: Bật / Tắt Còi báo</li>
-        <li><strong>[9]</strong>: Ghi giá trị tần số đặt biến tần (Hz) — <strong>[10]</strong>: Ghi giá trị tốc độ đặt động cơ (0–1390 RPM)</li>
-        <li><strong>[11], [12]</strong>: Chạy / Dừng Động cơ (Switch 3) — <strong>[13], [14]</strong>: Chạy / Dừng Động cơ (Switch 4) — <strong>[15], [16]</strong>: Chạy / Dừng Động cơ (Switch 5)</li>
+        <li><strong>[1], [2]</strong>: Chạy / Dừng Switch 1 (dùng chung với Run/Stop tần số và tốc độ) — <strong>[3], [4]</strong>: Chạy / Dừng Switch 2 — <strong>[5], [6]</strong>: Chạy / Dừng Switch 3</li>
+        <li><strong>[7], [8]</strong>: Chạy / Dừng Switch 4 — <strong>[9], [10]</strong>: Chạy / Dừng Switch 5</li>
+        <li><strong>[11], [12]</strong>: Bật / Tắt cân bằng tốc độ — <strong>[13], [14]</strong>: Bật / Tắt còi báo</li>
+        <li><strong>[15]</strong>: Ghi tần số đặt (Hz) — <strong>[16]</strong>: Ghi tốc độ đặt (0–1390 RPM)</li>
       </ul>
     </details>
   </div>
@@ -1339,21 +1339,21 @@
     document.getElementById('1turnOff').addEventListener('click', () => { safeTrigger(2); if (demoTimer) setRelayUI(1, false, 'Đang chạy', 'Đang dừng'); });
     document.getElementById('5turnOn').addEventListener('click', () => { safeTrigger(3); if (demoTimer) setRelayUI(5, true, 'Đang chạy', 'Đang dừng'); });
     document.getElementById('5turnOff').addEventListener('click', () => { safeTrigger(4); if (demoTimer) setRelayUI(5, false, 'Đang chạy', 'Đang dừng'); });
-    document.getElementById('6turnOn').addEventListener('click', () => { safeTrigger(11); if (demoTimer) setRelayUI(6, true, 'Đang chạy', 'Đang dừng'); });
-    document.getElementById('6turnOff').addEventListener('click', () => { safeTrigger(12); if (demoTimer) setRelayUI(6, false, 'Đang chạy', 'Đang dừng'); });
-    document.getElementById('7turnOn').addEventListener('click', () => { safeTrigger(13); if (demoTimer) setRelayUI(7, true, 'Đang chạy', 'Đang dừng'); });
-    document.getElementById('7turnOff').addEventListener('click', () => { safeTrigger(14); if (demoTimer) setRelayUI(7, false, 'Đang chạy', 'Đang dừng'); });
-    document.getElementById('8turnOn').addEventListener('click', () => { safeTrigger(15); if (demoTimer) setRelayUI(8, true, 'Đang chạy', 'Đang dừng'); });
-    document.getElementById('8turnOff').addEventListener('click', () => { safeTrigger(16); if (demoTimer) setRelayUI(8, false, 'Đang chạy', 'Đang dừng'); });
+    document.getElementById('6turnOn').addEventListener('click', () => { safeTrigger(5); if (demoTimer) setRelayUI(6, true, 'Đang chạy', 'Đang dừng'); });
+    document.getElementById('6turnOff').addEventListener('click', () => { safeTrigger(6); if (demoTimer) setRelayUI(6, false, 'Đang chạy', 'Đang dừng'); });
+    document.getElementById('7turnOn').addEventListener('click', () => { safeTrigger(7); if (demoTimer) setRelayUI(7, true, 'Đang chạy', 'Đang dừng'); });
+    document.getElementById('7turnOff').addEventListener('click', () => { safeTrigger(8); if (demoTimer) setRelayUI(7, false, 'Đang chạy', 'Đang dừng'); });
+    document.getElementById('8turnOn').addEventListener('click', () => { safeTrigger(9); if (demoTimer) setRelayUI(8, true, 'Đang chạy', 'Đang dừng'); });
+    document.getElementById('8turnOff').addEventListener('click', () => { safeTrigger(10); if (demoTimer) setRelayUI(8, false, 'Đang chạy', 'Đang dừng'); });
 
-    document.getElementById('3turnOn').addEventListener('click', () => { safeTrigger(5); if (demoTimer) setRelayUI(3, true, 'Đang cân bằng', 'Tắt'); });
-    document.getElementById('3turnOff').addEventListener('click', () => { safeTrigger(6); if (demoTimer) setRelayUI(3, false, 'Đang cân bằng', 'Tắt'); });
-    document.getElementById('4turnOn').addEventListener('click', () => { safeTrigger(7); if (demoTimer) setRelayUI(4, true, 'CÓ CẢNH BÁO!', 'Bình thường', true); });
-    document.getElementById('4turnOff').addEventListener('click', () => { safeTrigger(8); if (demoTimer) setRelayUI(4, false, 'CÓ CẢNH BÁO!', 'Bình thường', true); });
+    document.getElementById('3turnOn').addEventListener('click', () => { safeTrigger(11); if (demoTimer) setRelayUI(3, true, 'Đang cân bằng', 'Tắt'); });
+    document.getElementById('3turnOff').addEventListener('click', () => { safeTrigger(12); if (demoTimer) setRelayUI(3, false, 'Đang cân bằng', 'Tắt'); });
+    document.getElementById('4turnOn').addEventListener('click', () => { safeTrigger(13); if (demoTimer) setRelayUI(4, true, 'CÓ CẢNH BÁO!', 'Bình thường', true); });
+    document.getElementById('4turnOff').addEventListener('click', () => { safeTrigger(14); if (demoTimer) setRelayUI(4, false, 'CÓ CẢNH BÁO!', 'Bình thường', true); });
 
     document.getElementById('btnSendFreq').addEventListener('click', () => {
       const val = parseFloat(document.getElementById('freqSlider').value);
-      safeTrigger(9, val);
+      safeTrigger(15, val);
       setRunModeUI('freq');
       if (demoTimer) {
         latestData.vfdHz = val;
@@ -1364,7 +1364,7 @@
 
     document.getElementById('btnRunFreq').addEventListener('click', () => {
       const val = parseFloat(document.getElementById('freqSlider').value);
-      safeTrigger(9, val);
+      safeTrigger(15, val);
       safeTrigger(1);
       setRunModeUI('freq');
       if (demoTimer) {
@@ -1389,7 +1389,7 @@
 
     document.getElementById('btnSendRpm').addEventListener('click', () => {
       const rpm = parseFloat(document.getElementById('rpmSlider').value);
-      safeTrigger(10, rpm);
+      safeTrigger(16, rpm);
       setRunModeUI('speed');
       if (demoTimer) {
         latestData.motorRpm = rpm;
@@ -1400,7 +1400,7 @@
 
     document.getElementById('btnRunRpm').addEventListener('click', () => {
       const rpm = parseFloat(document.getElementById('rpmSlider').value);
-      safeTrigger(10, rpm);
+      safeTrigger(16, rpm);
       safeTrigger(1);
       setRunModeUI('speed');
       if (demoTimer) {
