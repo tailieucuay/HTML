@@ -801,7 +801,7 @@
         <li><strong>[17]</strong>: Trạng thái Cân bằng tốc độ (0/1) — <strong>[18]</strong>: Trạng thái Cảnh báo/Còi (0/1) — <strong>[19]</strong>: Chế độ chạy (0: Theo tần số, 1: Theo tốc độ).</li>
         <li><strong>[20]</strong>: Bit kết nối Modbus ES35-SW (<code>1</code> = Có tín hiệu, <code>0</code> = Mất tín hiệu) — <strong>[21]</strong>: Bit kết nối Modbus VFC3610 (<code>1</code> = Có tín hiệu, <code>0</code> = Mất tín hiệu) — <strong>[22]</strong>: Nhiệt độ biến tần VFC3610 (°C, cảnh báo khi ≥ 45°C) — <strong>[23]</strong>: Bit mất tín hiệu xung tốc độ (<code>1</code> = Mất, <code>0</code> = Bình thường).</li>
       </ol>
-      <p style="margin:4px 0 10px 0;"><strong>Scale PLC INT:</strong> HR0, HR1, HR2, HR4, HR5 và HR16 gửi giá trị thô ×10; V4 tự chia 10. Để scale Datastream E‑Ra ở <code>1.0</code> nhằm tránh chia hai lần. Giá trị ngoài dải hợp lệ sẽ hiện <code>--</code>.</p>
+      <p style="margin:4px 0 10px 0;"><strong>Scale PLC INT:</strong> HR0, HR1, HR2, HR4, HR5 và HR16 gửi giá trị thô ×10; V5 tự chia 10. Để scale Datastream E‑Ra ở <code>1.0</code> nhằm tránh chia hai lần. Giá trị ngoài dải hợp lệ sẽ hiện <code>--</code>.</p>
       <p style="margin:4px 0;">Thứ tự <code>actions</code> (17 hành động; nhóm Switch 1–5 liên tục, sau đó cân bằng, còi và setpoint):</p>
       <ul style="margin:0 0 0 18px; line-height:1.6;">
         <li><strong>[0]</strong>: Reset kWh PZEM (gắn chân <code>V6</code> = 1)</li>
@@ -1187,7 +1187,11 @@
 
     function hasConfiguredVal(values, idx) {
       const cfg = rtConfigs[idx];
-      return Boolean(cfg && values && Object.prototype.hasOwnProperty.call(values, cfg.id) && values[cfg.id] !== null);
+      return Boolean(
+        cfg && values && Object.prototype.hasOwnProperty.call(values, cfg.id) &&
+        values[cfg.id] !== null && values[cfg.id] !== undefined &&
+        values[cfg.id].value !== null && values[cfg.id].value !== undefined && values[cfg.id].value !== ''
+      );
     }
 
     function getVal(values, idx, fallback) {
