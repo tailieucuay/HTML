@@ -681,10 +681,10 @@
     </div>
 
     <div class="relay-row-2">
-      <!-- Cân bằng tốc độ -->
+      <!-- Điều khiển biến tần; tag SpeedBalance giữ nguyên cho tương thích -->
       <div class="relay-box" id="relayBox3">
         <div class="relay-header">
-          <span class="relay-title">Cân bằng tốc độ</span>
+          <span class="relay-title">Điều khiển Biến tần</span>
           <div id="relayLight3" class="relay-light"></div>
         </div>
         <small id="statusLed3" class="relay-status off">Tắt</small>
@@ -798,7 +798,7 @@
         <li><strong>[6]</strong>: Nhiệt độ ES35-SW (°C) — <strong>[7]</strong>: Độ ẩm ES35-SW (%)</li>
         <li><strong>[8]</strong>: Tần số biến tần (Hz) — <strong>[9]</strong>: Tốc độ động cơ (RPM) — <strong>[10]</strong>: Dòng biến tần (A) — <strong>[11]</strong>: Điện áp biến tần (V)</li>
         <li><strong>[12]..[16]</strong>: Trạng thái Động cơ Switch 1, Switch 2, Switch 3, Switch 4, Switch 5 (0/1), theo đúng thứ tự số Switch.</li>
-        <li><strong>[17]</strong>: Trạng thái Cân bằng tốc độ (0/1) — <strong>[18]</strong>: Trạng thái Cảnh báo/Còi (0/1) — <strong>[19]</strong>: Chế độ chạy (0: Theo tần số, 1: Theo tốc độ).</li>
+        <li><strong>[17]</strong>: Trạng thái Điều khiển Biến tần (0/1, tag <code>SpeedBalance_State</code>) — <strong>[18]</strong>: Trạng thái Cảnh báo/Còi (0/1) — <strong>[19]</strong>: Chế độ chạy (0: Theo tần số, 1: Theo tốc độ).</li>
         <li><strong>[20]</strong>: Bit kết nối Modbus ES35-SW (<code>1</code> = Có tín hiệu, <code>0</code> = Mất tín hiệu) — <strong>[21]</strong>: Bit kết nối Modbus VFC3610 (<code>1</code> = Có tín hiệu, <code>0</code> = Mất tín hiệu) — <strong>[22]</strong>: Nhiệt độ biến tần VFC3610 (°C, cảnh báo khi ≥ 45°C) — <strong>[23]</strong>: Bit mất tín hiệu xung tốc độ (<code>1</code> = Mất, <code>0</code> = Bình thường).</li>
       </ol>
       <p style="margin:4px 0 10px 0;"><strong>Scale PLC INT:</strong> HR0, HR1, HR2, HR4, HR5 và HR16 gửi giá trị thô ×10; V5 tự chia 10. Để scale Datastream E‑Ra ở <code>1.0</code> nhằm tránh chia hai lần. Giá trị ngoài dải hợp lệ sẽ hiện <code>--</code>.</p>
@@ -807,7 +807,7 @@
         <li><strong>[0]</strong>: Reset kWh PZEM (gắn chân <code>V6</code> = 1)</li>
         <li><strong>[1], [2]</strong>: Chạy / Dừng Switch 1 (dùng chung với Run/Stop tần số và tốc độ) — <strong>[3], [4]</strong>: Chạy / Dừng Switch 2 — <strong>[5], [6]</strong>: Chạy / Dừng Switch 3</li>
         <li><strong>[7], [8]</strong>: Chạy / Dừng Switch 4 — <strong>[9], [10]</strong>: Chạy / Dừng Switch 5</li>
-        <li><strong>[11], [12]</strong>: Bật / Tắt cân bằng tốc độ — <strong>[13], [14]</strong>: Bật / Tắt còi báo</li>
+        <li><strong>[11], [12]</strong>: Bật / Tắt Điều khiển Biến tần (tag <code>SpeedBalance_Cmd</code>) — <strong>[13], [14]</strong>: Bật / Tắt còi báo</li>
         <li><strong>[15]</strong>: Ghi tần số đặt (gửi Hz × 10: 0–500) — <strong>[16]</strong>: Ghi tốc độ đặt (0–1390 RPM)</li>
       </ul>
     </details>
