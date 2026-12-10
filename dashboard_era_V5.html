@@ -789,7 +789,7 @@
 
     <!-- Hướng dẫn map Datastream trên E-Ra Iframe Widget -->
     <details class="config-guide">
-      <p><strong>Mã lệnh Switch 1–5:</strong> Run/ON ghi <code>1</code>, Stop/OFF ghi <code>2</code> vào HR20–HR24; <code>0</code> là idle. HR25–HR26 (cân bằng tốc độ/còi) dùng ON=<code>1</code>, OFF=<code>0</code>. Raw <code>-32768</code> là sentinel INT16 và giao diện hiển thị <code>--</code>; <code>-327648</code> không thể là một giá trị INT16.</p>
+      <p><strong>Mã lệnh điều khiển HR20–HR26:</strong> Bật/Run ghi <code>1</code>, Tắt/Stop ghi <code>2</code>; <code>0</code> là idle/chưa có lệnh. PLC phải so sánh chính xác mã <code>1</code> và <code>2</code>, không xử lý command như Boolean. Raw <code>-32768</code> là sentinel INT16 và giao diện hiển thị <code>--</code>; <code>-327648</code> không thể là một giá trị INT16.</p>
       <summary>📌 Hướng dẫn gắn Datastream & Action trên E-Ra EOH Iframe Widget</summary>
       <p style="margin:8px 0 4px 0;">Thứ tự <code>realtime_configs</code> cần cấu hình trong E-Ra Widget (24 biến, đã tận dụng ô [13]):</p>
       <ol style="margin:0 0 10px 18px; line-height:1.6;">
