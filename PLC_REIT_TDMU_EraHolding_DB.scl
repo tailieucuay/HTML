@@ -1,0 +1,74 @@
+// REIT_TDMU - named INT16 Holding Register database for E-Ra
+// The field order is the Modbus HR0..HR26 map in the PLC guide.
+// Import this external source to create UDT_EraHolding and DB_EraHolding.
+// Keep the DB non-optimized; do not bind the old REAL Data_Share array.
+
+TYPE "UDT_EraHolding"
+VERSION : 0.1
+STRUCT
+    Ambient_Temp_x10       : INT;  // HR0  / HTML realtime [6]
+    Ambient_Humidity_x10   : INT;  // HR1  / HTML realtime [7]
+    VFD_Freq_Actual_x10    : INT;  // HR2  / HTML realtime [8]
+    Motor_RPM_Actual       : INT;  // HR3  / HTML realtime [9]
+    VFD_Current_x10        : INT;  // HR4  / HTML realtime [10]
+    VFD_Voltage_x10        : INT;  // HR5  / HTML realtime [11]
+    Motor_Switch1_State    : INT;  // HR6  / HTML realtime [12]
+    Motor_Switch2_State    : INT;  // HR7  / HTML realtime [13]
+    Motor_Switch3_State    : INT;  // HR8  / HTML realtime [14]
+    Motor_Switch4_State    : INT;  // HR9  / HTML realtime [15]
+    Motor_Switch5_State    : INT;  // HR10 / HTML realtime [16]
+    SpeedBalance_State     : INT;  // HR11 / HTML realtime [17]
+    AlarmBuzzer_State      : INT;  // HR12 / HTML realtime [18]
+    RunMode                : INT;  // HR13 / HTML realtime [19]
+    ES35_Modbus_Online     : INT;  // HR14 / HTML realtime [20]
+    VFD_Modbus_Online      : INT;  // HR15 / HTML realtime [21]
+    VFD_Temp_x10           : INT;  // HR16 / HTML realtime [22]
+    SpeedPulseLoss         : INT;  // HR17 / HTML realtime [23]
+    VFD_Freq_Set_x10       : INT;  // HR18 / HTML action [15]
+    Motor_RPM_Set          : INT;  // HR19 / HTML action [16]
+    Motor_Switch1_Cmd      : INT;  // HR20 / Run=1, Stop=0
+    Motor_Switch2_Cmd      : INT;  // HR21 / ON=1, OFF=0
+    Motor_Switch3_Cmd      : INT;  // HR22 / ON=1, OFF=0
+    Motor_Switch4_Cmd      : INT;  // HR23 / ON=1, OFF=0
+    Motor_Switch5_Cmd      : INT;  // HR24 / ON=1, OFF=0
+    SpeedBalance_Cmd       : INT;  // HR25 / ON=1, OFF=0
+    AlarmBuzzer_Cmd        : INT;  // HR26 / ON=1, OFF=0
+END_STRUCT;
+END_TYPE
+
+DATA_BLOCK "DB_EraHolding"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+NON_RETAIN
+VAR
+    Data : "UDT_EraHolding";
+END_VAR
+BEGIN
+    Data.Ambient_Temp_x10 := -32768;
+    Data.Ambient_Humidity_x10 := -32768;
+    Data.VFD_Freq_Actual_x10 := -32768;
+    Data.Motor_RPM_Actual := -32768;
+    Data.VFD_Current_x10 := -32768;
+    Data.VFD_Voltage_x10 := -32768;
+    Data.Motor_Switch1_State := 0;
+    Data.Motor_Switch2_State := 0;
+    Data.Motor_Switch3_State := 0;
+    Data.Motor_Switch4_State := 0;
+    Data.Motor_Switch5_State := 0;
+    Data.SpeedBalance_State := 0;
+    Data.AlarmBuzzer_State := 0;
+    Data.RunMode := 0;
+    Data.ES35_Modbus_Online := 0;
+    Data.VFD_Modbus_Online := 0;
+    Data.VFD_Temp_x10 := -32768;
+    Data.SpeedPulseLoss := 0;
+    Data.VFD_Freq_Set_x10 := 0;
+    Data.Motor_RPM_Set := 0;
+    Data.Motor_Switch1_Cmd := 0;
+    Data.Motor_Switch2_Cmd := 0;
+    Data.Motor_Switch3_Cmd := 0;
+    Data.Motor_Switch4_Cmd := 0;
+    Data.Motor_Switch5_Cmd := 0;
+    Data.SpeedBalance_Cmd := 0;
+    Data.AlarmBuzzer_Cmd := 0;
+END_DATA_BLOCK

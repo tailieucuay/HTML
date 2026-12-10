@@ -1,53 +1,18 @@
 // REIT_TDMU - S7-1200 E-Ra Modbus TCP bridge (INT16)
-// Import as an external SCL source in TIA Portal, compile, then map the
-// interface pins to existing PLC signals. This block does not assign %I/%Q.
+// Import PLC_REIT_TDMU_EraHolding_DB.scl first, then import this source.
+// Map the interface pins to existing PLC signals. No %I/%Q are assigned.
 //
 // MB_SERVER integration:
-//   - Use DB_EraHolding.HR as the holding-register buffer.
+//   - Use DB_EraHolding.Data as the holding-register buffer.
 //   - Disable optimized access for DB_EraHolding.
-//   - Point the existing MB_SERVER.MB_HOLD_REG to the first byte of HR,
-//     length 54 bytes (27 x INT). Verify the exact ANY-pointer syntax in
-//     the installed TIA/firmware version and confirm E-Ra start address 0.
+//   - Point the existing MB_SERVER.MB_HOLD_REG to DB_EraHolding.Data,
+//     length 54 bytes (27 x INT). Use the symbolic DB/array parameter where
+//     the MB_SERVER VARIANT interface supports it; confirm E-Ra start address 0.
 //   - Keep this FB instance DB non-retentive so RemoteArmed starts FALSE.
+//   - In a COPY of the current project, replace the old #Data_Share operand
+//     (ARRAY[1..20] OF REAL) on MB_HOLD_REG with DB_EraHolding.Data.
 //   - Map MotorSwitchRequest to existing sequence/interlock logic, not
 //     directly to physical outputs without checking the electrical design.
-
-DATA_BLOCK "DB_EraHolding"
-{ S7_Optimized_Access := 'FALSE' }
-VERSION : 0.1
-NON_RETAIN
-VAR
-    HR : ARRAY[0..26] OF INT;
-END_VAR
-BEGIN
-    HR[0] := -32768;
-    HR[1] := -32768;
-    HR[2] := -32768;
-    HR[3] := -32768;
-    HR[4] := -32768;
-    HR[5] := -32768;
-    HR[6] := 0;
-    HR[7] := 0;
-    HR[8] := 0;
-    HR[9] := 0;
-    HR[10] := 0;
-    HR[11] := 0;
-    HR[12] := 0;
-    HR[13] := 0;
-    HR[14] := 0;
-    HR[15] := 0;
-    HR[16] := -32768;
-    HR[17] := 0;
-    HR[18] := 0;
-    HR[19] := 0;
-    HR[20] := 0;
-    HR[21] := 0;
-    HR[22] := 0;
-    HR[23] := 0;
-    HR[24] := 0;
-    HR[25] := 0;
-    HR[26] := 0;
-END_DATA_BLOCK
 
 FUNCTION_BLOCK "FB_EraBridge"
 { S7_Optimized_Access := 'TRUE' }
@@ -86,7 +51,7 @@ VAR_OUTPUT
     FaultCode           : INT;
 END_VAR
 VAR_IN_OUT
-    HR : ARRAY[0..26] OF INT;
+    HR : "UDT_EraHolding";
 END_VAR
 VAR
     OverheatDelay       : TON;
@@ -98,7 +63,6 @@ VAR
     AnyTrip             : BOOL;
 END_VAR
 VAR_TEMP
-    i                   : INT;
     AuxPermit           : BOOL;
     RunModeValid        : BOOL;
     SetpointValid       : BOOL;
@@ -124,11 +88,11 @@ BEGIN
 
     #AnyTrip := (NOT #EStopOK) OR (NOT #VFDOnline) OR #VFDFault
                 OR #OverheatTrip OR #PulseLossTrip
-                OR ((#HR[20] = 1) AND NOT #VFDReady)
-                OR ((#HR[20] = 1) AND NOT #VFDTempValid);
+                OR ((#HR.Motor_Switch1_Cmd = 1) AND NOT #VFDReady)
+                OR ((#HR.Motor_Switch1_Cmd = 1) AND NOT #VFDTempValid);
     IF #AnyTrip THEN
         #TripLatchedInternal := TRUE;
-    ELSIF (#HR[20] = 0) AND #EStopOK AND #VFDOnline AND #VFDReady
+    ELSIF (#HR.Motor_Switch1_Cmd = 0) AND #EStopOK AND #VFDOnline AND #VFDReady
           AND #VFDTempValid AND NOT #VFDFault THEN
         // A Stop command is required before a latched trip can be cleared.
         #TripLatchedInternal := FALSE;
@@ -139,7 +103,7 @@ BEGIN
     // stale Run=1 after PLC restart cannot start the motor automatically.
     IF (NOT #EnableRemote) OR #TripLatchedInternal THEN
         #RemoteArmed := FALSE;
-    ELSIF #HR[20] = 0 THEN
+    ELSIF #HR.Motor_Switch1_Cmd = 0 THEN
         #RemoteArmed := TRUE;
     END_IF;
 
@@ -150,121 +114,135 @@ BEGIN
     #RPMRef := 0;
 
     IF #RunModeActual = 0 THEN
-        #SetpointValid := (#HR[18] >= 0) AND (#HR[18] <= 500);
-        #ActiveSetpointNonzero := #HR[18] > 0;
+        #SetpointValid := (#HR.VFD_Freq_Set_x10 >= 0) AND (#HR.VFD_Freq_Set_x10 <= 500);
+        #ActiveSetpointNonzero := #HR.VFD_Freq_Set_x10 > 0;
         IF #SetpointValid THEN
-            #FrequencyRef_Hz := INT_TO_REAL(#HR[18]) / 10.0;
+            #FrequencyRef_Hz := INT_TO_REAL(#HR.VFD_Freq_Set_x10) / 10.0;
         END_IF;
     ELSIF #RunModeActual = 1 THEN
-        #SetpointValid := (#HR[19] >= 0) AND (#HR[19] <= 1390);
-        #ActiveSetpointNonzero := #HR[19] > 0;
+        #SetpointValid := (#HR.Motor_RPM_Set >= 0) AND (#HR.Motor_RPM_Set <= 1390);
+        #ActiveSetpointNonzero := #HR.Motor_RPM_Set > 0;
         IF #SetpointValid THEN
-            #RPMRef := #HR[19];
+            #RPMRef := #HR.Motor_RPM_Set;
         END_IF;
     END_IF;
 
     #AuxPermit := #EnableRemote AND #RemoteArmed AND #EStopOK
                   AND NOT #TripLatchedInternal;
-    #RunRequest := (#HR[20] = 1) AND #AuxPermit AND #VFDOnline AND #VFDReady
+    #RunRequest := (#HR.Motor_Switch1_Cmd = 1) AND #AuxPermit AND #VFDOnline AND #VFDReady
                    AND NOT #VFDFault AND #VFDTempValid AND #RunModeValid
                    AND #SetpointValid AND #ActiveSetpointNonzero;
 
     #MotorSwitchRequest[1] := #RunRequest;
-    FOR #i := 2 TO 5 DO
-        #MotorSwitchRequest[#i] := (#HR[19 + #i] = 1) AND #AuxPermit;
-    END_FOR;
-    #SpeedBalanceRequest := (#HR[25] = 1) AND #RunRequest
+    #MotorSwitchRequest[2] := (#HR.Motor_Switch2_Cmd = 1) AND #AuxPermit;
+    #MotorSwitchRequest[3] := (#HR.Motor_Switch3_Cmd = 1) AND #AuxPermit;
+    #MotorSwitchRequest[4] := (#HR.Motor_Switch4_Cmd = 1) AND #AuxPermit;
+    #MotorSwitchRequest[5] := (#HR.Motor_Switch5_Cmd = 1) AND #AuxPermit;
+    #SpeedBalanceRequest := (#HR.SpeedBalance_Cmd = 1) AND #RunRequest
                             AND (#RunModeActual = 1);
     // Alarms always dominate a remote buzzer OFF command.
-    #BuzzerRequest := (#HR[26] = 1) OR #TripLatchedInternal;
+    #BuzzerRequest := (#HR.AlarmBuzzer_Cmd = 1) OR #TripLatchedInternal;
 
-    // Telemetry HR0..HR17. Invalid/missing analog values use INT minimum,
-    // which V4 rejects and displays as --. HR18..HR26 remain write commands.
+    // Telemetry fields HR0..HR17. Invalid/missing analog values use INT
+    // minimum, which V4 rejects and displays as --. Command fields stay intact.
     IF #ES35Online THEN
-        #HR[14] := 1;
+        #HR.ES35_Modbus_Online := 1;
         IF (#AmbientTemp_C >= -40.0) AND (#AmbientTemp_C <= 85.0) THEN
-            #HR[0] := REAL_TO_INT(#AmbientTemp_C * 10.0);
+            #HR.Ambient_Temp_x10 := REAL_TO_INT(#AmbientTemp_C * 10.0);
         ELSE
-            #HR[0] := -32768;
+            #HR.Ambient_Temp_x10 := -32768;
         END_IF;
         IF (#AmbientHumidity_pct >= 0.0) AND (#AmbientHumidity_pct <= 100.0) THEN
-            #HR[1] := REAL_TO_INT(#AmbientHumidity_pct * 10.0);
+            #HR.Ambient_Humidity_x10 := REAL_TO_INT(#AmbientHumidity_pct * 10.0);
         ELSE
-            #HR[1] := -32768;
+            #HR.Ambient_Humidity_x10 := -32768;
         END_IF;
     ELSE
-        #HR[14] := 0;
-        #HR[0] := -32768;
-        #HR[1] := -32768;
+        #HR.ES35_Modbus_Online := 0;
+        #HR.Ambient_Temp_x10 := -32768;
+        #HR.Ambient_Humidity_x10 := -32768;
     END_IF;
 
     IF #VFDOnline THEN
-        #HR[15] := 1;
+        #HR.VFD_Modbus_Online := 1;
         IF (#VFDActualFreq_Hz >= 0.0) AND (#VFDActualFreq_Hz <= 50.0) THEN
-            #HR[2] := REAL_TO_INT(#VFDActualFreq_Hz * 10.0);
+            #HR.VFD_Freq_Actual_x10 := REAL_TO_INT(#VFDActualFreq_Hz * 10.0);
         ELSE
-            #HR[2] := -32768;
+            #HR.VFD_Freq_Actual_x10 := -32768;
         END_IF;
         IF (#VFDCurrent_A >= 0.0) AND (#VFDCurrent_A <= 100.0) THEN
-            #HR[4] := REAL_TO_INT(#VFDCurrent_A * 10.0);
+            #HR.VFD_Current_x10 := REAL_TO_INT(#VFDCurrent_A * 10.0);
         ELSE
-            #HR[4] := -32768;
+            #HR.VFD_Current_x10 := -32768;
         END_IF;
         IF (#VFDVoltage_V >= 0.0) AND (#VFDVoltage_V <= 600.0) THEN
-            #HR[5] := REAL_TO_INT(#VFDVoltage_V * 10.0);
+            #HR.VFD_Voltage_x10 := REAL_TO_INT(#VFDVoltage_V * 10.0);
         ELSE
-            #HR[5] := -32768;
+            #HR.VFD_Voltage_x10 := -32768;
         END_IF;
         IF #VFDTempValid AND (#VFDTemp_C >= -20.0) AND (#VFDTemp_C <= 150.0) THEN
-            #HR[16] := REAL_TO_INT(#VFDTemp_C * 10.0);
+            #HR.VFD_Temp_x10 := REAL_TO_INT(#VFDTemp_C * 10.0);
         ELSE
-            #HR[16] := -32768;
+            #HR.VFD_Temp_x10 := -32768;
         END_IF;
     ELSE
-        #HR[15] := 0;
-        #HR[2] := -32768;
-        #HR[4] := -32768;
-        #HR[5] := -32768;
-        #HR[16] := -32768;
+        #HR.VFD_Modbus_Online := 0;
+        #HR.VFD_Freq_Actual_x10 := -32768;
+        #HR.VFD_Current_x10 := -32768;
+        #HR.VFD_Voltage_x10 := -32768;
+        #HR.VFD_Temp_x10 := -32768;
     END_IF;
 
     IF (#MotorRPMActual >= 0) AND (#MotorRPMActual <= 2000) THEN
-        #HR[3] := #MotorRPMActual;
+        #HR.Motor_RPM_Actual := #MotorRPMActual;
     ELSE
-        #HR[3] := -32768;
+        #HR.Motor_RPM_Actual := -32768;
     END_IF;
 
     IF #MotorSwitchFeedback[1] THEN
-        #HR[6] := 1;
+        #HR.Motor_Switch1_State := 1;
     ELSE
-        #HR[6] := 0;
+        #HR.Motor_Switch1_State := 0;
     END_IF;
-    FOR #i := 2 TO 5 DO
-        IF #MotorSwitchFeedback[#i] THEN
-            #HR[5 + #i] := 1;
-        ELSE
-            #HR[5 + #i] := 0;
-        END_IF;
-    END_FOR;
     IF #SpeedBalanceFB THEN
-        #HR[11] := 1;
+        #HR.SpeedBalance_State := 1;
     ELSE
-        #HR[11] := 0;
+        #HR.SpeedBalance_State := 0;
     END_IF;
     IF #BuzzerFeedback THEN
-        #HR[12] := 1;
+        #HR.AlarmBuzzer_State := 1;
     ELSE
-        #HR[12] := 0;
+        #HR.AlarmBuzzer_State := 0;
     END_IF;
     IF #RunModeValid THEN
-        #HR[13] := #RunModeActual;
+        #HR.RunMode := #RunModeActual;
     ELSE
-        #HR[13] := -32768;
+        #HR.RunMode := -32768;
+    END_IF;
+    IF #MotorSwitchFeedback[2] THEN
+        #HR.Motor_Switch2_State := 1;
+    ELSE
+        #HR.Motor_Switch2_State := 0;
+    END_IF;
+    IF #MotorSwitchFeedback[3] THEN
+        #HR.Motor_Switch3_State := 1;
+    ELSE
+        #HR.Motor_Switch3_State := 0;
+    END_IF;
+    IF #MotorSwitchFeedback[4] THEN
+        #HR.Motor_Switch4_State := 1;
+    ELSE
+        #HR.Motor_Switch4_State := 0;
+    END_IF;
+    IF #MotorSwitchFeedback[5] THEN
+        #HR.Motor_Switch5_State := 1;
+    ELSE
+        #HR.Motor_Switch5_State := 0;
     END_IF;
     IF #PulseLossTrip THEN
-        #HR[17] := 1;
+        #HR.SpeedPulseLoss := 1;
     ELSE
-        #HR[17] := 0;
+        #HR.SpeedPulseLoss := 0;
     END_IF;
 
     // Diagnostic code is local only; the HR map has no fault-code register.
@@ -279,15 +257,15 @@ BEGIN
         #FaultCode := 4;
     ELSIF #PulseLossTrip THEN
         #FaultCode := 5;
-    ELSIF (#HR[20] = 1) AND NOT #VFDTempValid THEN
+    ELSIF (#HR.Motor_Switch1_Cmd = 1) AND NOT #VFDTempValid THEN
         #FaultCode := 10;
-    ELSIF (#HR[20] = 1) AND NOT #RunModeValid THEN
+    ELSIF (#HR.Motor_Switch1_Cmd = 1) AND NOT #RunModeValid THEN
         #FaultCode := 6;
-    ELSIF (#HR[20] = 1) AND NOT #SetpointValid THEN
+    ELSIF (#HR.Motor_Switch1_Cmd = 1) AND NOT #SetpointValid THEN
         #FaultCode := 7;
-    ELSIF (#HR[20] = 1) AND NOT #RemoteArmed THEN
+    ELSIF (#HR.Motor_Switch1_Cmd = 1) AND NOT #RemoteArmed THEN
         #FaultCode := 8;
-    ELSIF (#HR[20] = 1) AND NOT #VFDReady THEN
+    ELSIF (#HR.Motor_Switch1_Cmd = 1) AND NOT #VFDReady THEN
         #FaultCode := 9;
     END_IF;
 END_FUNCTION_BLOCK
