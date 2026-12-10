@@ -58,6 +58,21 @@ Ngày: 10/12/2026. Tài liệu đi kèm `dashboard_era_V4.html` và cấu hình 
 
 HTML action `[0]` là reset kWh PZEM (`V6=1`) trên ESP32. Tổng cấu hình iframe: 24 realtime (6 PZEM + 18 PLC), 17 actions (1 PZEM + 16 PLC).
 
+## SCL bridge cho S7-1200
+
+Nguồn mẫu nằm tại [`PLC_REIT_TDMU_S7_1200_EraBridge.scl`](PLC_REIT_TDMU_S7_1200_EraBridge.scl). File chứa `DB_EraHolding` với `HR[0..26]` kiểu `INT` và `FB_EraBridge` để đóng gói telemetry, đọc command/setpoint, áp dụng interlock và phát các tín hiệu yêu cầu cho logic hiện hữu.
+
+- Đặt `DB_EraHolding` ở chế độ **non-optimized** để buffer Holding Register liên tục chiếm đúng 54 byte. Siemens yêu cầu `MB_HOLD_REG` trỏ tới global DB non-optimized hoặc vùng M; kiểu array INT được hỗ trợ. Gắn buffer vào byte đầu của `HR`, Length 54 byte; kiểu tham số là VARIANT ở thư viện mới hoặc ANY ở lệnh legacy, nên đối chiếu đúng chữ ký `MB_SERVER` của project. Xác nhận E‑Ra dùng địa chỉ bắt đầu 0. [Tài liệu Siemens MB_SERVER](https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_enus_20/communication-processor-and-modbus-tcp/modbus-communication/modbus-tcp/modbus-tcp-instructions/mb_server-communicate-using-profinet-as-modbus-tcp-server-instruction)
+- Gọi `FB_EraBridge` mỗi chu kỳ OB1; nối `HR` với `DB_EraHolding.HR`, còn các chân input với tag/feedback PLC thật. Đặt instance DB của FB **non-retentive** để bit `RemoteArmed` khởi động FALSE.
+- Nối `RunRequest`, `MotorSwitchRequest`, `SpeedBalanceRequest`, `BuzzerRequest`, `FrequencyRef_Hz` và `RPMRef` vào sequence/control hiện hữu. Đây là tín hiệu yêu cầu logic, không phải địa chỉ output Q; kiểm tra sơ đồ điện và liên động trước khi nối.
+- Sau khi PLC khởi động hoặc có trip, cần command Stop (`HR20=0`) và điều kiện an toàn phục hồi trước khi cho phép Run. Run yêu cầu VFD online/ready, không lỗi, nhiệt độ hợp lệ, setpoint hợp lệ và khác 0. HR6..HR12 luôn lấy từ feedback thật, không echo command.
+- Overheat trip dùng timer 5 giây ở ≥45°C; mất xung dùng timer 5 giây khi motor feedback đang chạy, tần số >0.5 Hz và counter xung không tăng. Trip latch cần Stop và liên động phục hồi để reset. Buzzer ON theo command hoặc trip.
+- Ở mode 0, `FrequencyRef_Hz = HR18 / 10`; ở mode 1, `RPMRef = HR19` để logic cân bằng tốc độ hiện có đổi thành tần số. Block không giả định số cực motor, tỉ số truyền hoặc địa chỉ I/O cụ thể.
+
+`FaultCode` chỉ là output chẩn đoán của FB, chưa dành HR riêng: `0` không lỗi; `1` E‑Stop; `2` VFD offline; `3` VFD fault; `4` quá nhiệt; `5` mất xung; `6` mode sai; `7` setpoint sai; `8` cần gửi Stop để arm lại; `9` VFD chưa ready; `10` nhiệt độ VFD chưa hợp lệ.
+
+Đây là block tích hợp mẫu, chưa được import/compile trong TIA Portal và chưa nạp lên PLC. Cần nối đúng tag hiện hữu, kiểm tra chữ ký `MB_SERVER` của project và compile trước khi download.
+
 ## Luồng xử lý PLC đề xuất
 
 ```mermaid
