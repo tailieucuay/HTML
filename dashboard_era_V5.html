@@ -285,6 +285,60 @@
       transition: all 0.3s ease;
     }
 
+    /* Keep warning badges in the reserved right column of the alarm card. */
+    #relayBox4 {
+      display: grid;
+      grid-template-columns: minmax(125px, 1fr) minmax(160px, 1.2fr) 18px;
+      grid-template-rows: auto auto auto;
+      column-gap: 8px;
+      align-items: start;
+    }
+
+    #relayBox4 .relay-header {
+      display: contents;
+    }
+
+    #relayBox4 .relay-title {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    #relayBox4 .relay-light {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+    }
+
+    #relayBox4 #statusLed4 {
+      grid-column: 1;
+      grid-row: 2;
+      margin-top: 4px;
+    }
+
+    #relayBox4 .relay-actions {
+      grid-column: 1;
+      grid-row: 3;
+      margin-top: 6px !important;
+    }
+
+    #relayBox4 .alert-strip {
+      grid-column: 2;
+      grid-row: 1 / 4;
+      align-items: flex-start;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+    }
+
+    #relayBox4 .alert-badge {
+      box-sizing: border-box;
+      max-width: 100%;
+      padding: 4px 8px;
+      font-size: 11px;
+      white-space: normal;
+    }
+
     .relay-box.on {
       background: linear-gradient(145deg, #e8f9f0, #d1f7e2);
       border-color: #22c55e;
@@ -701,7 +755,7 @@
           <div id="relayLight4" class="relay-light"></div>
         </div>
         <small id="statusLed4" class="relay-status off">Bình thường</small>
-        <div style="margin-top:10px;">
+        <div class="relay-actions" style="margin-top:10px;">
           <button id="4turnOn" class="btn-pill btn-on">Kiểm tra</button>
           <button id="4turnOff" class="btn-pill btn-off">Tắt còi</button>
         </div>
