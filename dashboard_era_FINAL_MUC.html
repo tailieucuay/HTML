@@ -2139,16 +2139,14 @@
       } finally { vfdBusy = false; }
     });
 
-    // Dừng: gửi ngay, không hỏi lại.
+    // Dừng: gửi ngay, không hỏi lại. PLC nhận lệnh này cả khi "Điều khiển Biến tần" đang tắt.
     bindCtl('btnStopVfd', null, () => {
       stopCount++;
       if (demoTimer) {
         demoRunning = false;
         demoApplySetpoint();
       } else if (safeTrigger(18)) {
-        showToast(vfdCtlOn === false
-          ? say('"Điều khiển Biến tần" đang tắt nên PLC không nhận lệnh Dừng từ web.', '"Inverter control" is OFF, so the PLC ignores Stop from the web.')
-          : say('Đã gửi lệnh Dừng', 'Stop sent'));
+        showToast(say('Đã gửi lệnh Dừng', 'Stop sent'));
       }
     });
 
