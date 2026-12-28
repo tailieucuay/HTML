@@ -854,7 +854,7 @@
         <div class="alert-strip" aria-live="polite">
           <span id="overheatAlertBadge" class="alert-badge">
             <span class="dot"></span>
-            <span>Nhiệt độ Biến tần: Bình thường (&lt; 45°C)</span>
+            <span>Nhiệt độ Biến tần: Bình thường (&lt; 40°C)</span>
           </span>
           <span id="encoderAlertBadge" class="alert-badge">
             <span class="dot"></span>
@@ -1509,7 +1509,7 @@
       const driving = q.vfdHz && d.vfdHz > 5;
       const encOk = q.encRpm && d.encRpm > 0;
       return {
-        overheat: q.vfdTemp && d.vfdTemp >= 45,
+        overheat: q.vfdTemp && d.vfdTemp >= 40,
         encLost: heldLong('enc', driving && q.encRpm && d.encRpm === 0),
         overload: heldLong('slip', driving && encOk && 30 * d.vfdHz - d.encRpm > SLIP_LIMIT_RPM),
         proxLost: q.pulseLoss && d.pulseLossBit === 1,
@@ -1531,8 +1531,8 @@
       setAlertBadge('overheatAlertBadge', dataQuality.vfdTemp, f.overheat, !dataQuality.vfdTemp
         ? 'Nhiệt độ Biến tần: Chờ dữ liệu hợp lệ'
         : f.overheat
-          ? `CẢNH BÁO: Quá nhiệt biến tần (${d.vfdTemp.toFixed(1)}°C ≥ 45°C)`
-          : 'Nhiệt độ Biến tần: Bình thường (< 45°C)');
+          ? `CẢNH BÁO: Quá nhiệt biến tần (${d.vfdTemp.toFixed(1)}°C ≥ 40°C)`
+          : 'Nhiệt độ Biến tần: Bình thường (< 40°C)');
       setAlertBadge('encoderAlertBadge', dataQuality.encRpm, f.encLost, !dataQuality.encRpm
         ? 'Encoder: Chờ dữ liệu PLC'
         : f.encLost ? 'CẢNH BÁO: Encoder không có xung' : 'Encoder: Bình thường');
@@ -2395,7 +2395,7 @@
     "Kiểm tra": "Test",
     "Tắt còi": "Silence buzzer",
     "CÓ CẢNH BÁO!": "ALARM!",
-    "Nhiệt độ Biến tần: Bình thường (< 45°C)": "Inverter temp: Normal (< 45°C)",
+    "Nhiệt độ Biến tần: Bình thường (< 40°C)": "Inverter temp: Normal (< 40°C)",
     "Nhiệt độ Biến tần: Chờ dữ liệu hợp lệ": "Inverter temp: Waiting for valid data",
     "🎛️ Đặt tần số biến tần (10 – 50 Hz):": "🎛️ Set inverter frequency (10 – 50 Hz):",
     "Gửi tần số": "Send frequency",
@@ -2760,7 +2760,7 @@
     tl: { name: 'Nhiệt độ môi trường thấp', slot: 6, unit: '°C', conv: tenth, on: (v) => v < limits.tMin, off: (v) => v >= limits.tMin + 0.5, worst: Math.min },
     hh: { name: 'Độ ẩm cao', slot: 7, unit: '%', conv: tenth, on: (v) => v > limits.hMax, off: (v) => v <= limits.hMax - 2, worst: Math.max },
     hl: { name: 'Độ ẩm thấp', slot: 7, unit: '%', conv: tenth, on: (v) => v < limits.hMin, off: (v) => v >= limits.hMin + 2, worst: Math.min },
-    oh: { name: 'Quá nhiệt biến tần', slot: 22, unit: '°C', conv: tenth, on: (v) => v >= 45, off: (v) => v < 45, worst: Math.max },
+    oh: { name: 'Quá nhiệt biến tần', slot: 22, unit: '°C', conv: tenth, on: (v) => v >= 40, off: (v) => v < 40, worst: Math.max },
     px: { name: 'Mất xung tiệm cận', slot: 23, conv: (r) => r % 2, on: (v) => v === 1, off: (v) => v === 0 },
     bz: { name: 'Còi báo kêu', slot: 18, conv: Number, on: (v) => v === 1, off: (v) => v === 0 },
     es: { name: 'Mất kết nối ES35', slot: 20, conv: Number, on: (v) => v === 0, off: (v) => v === 1 },
